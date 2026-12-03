@@ -1,0 +1,47 @@
+/* Have fun adding your style here :) - PS: At all times this file should contain a comment or a rule, otherwise opera might act buggy :( */
+
+/* General Custom CSS */
+
+/*���w font-family: 'cwTeXHei', serif;*/
+@import url(http://fonts.googleapis.com/earlyaccess/cwtexhei.css);
+
+/*���� font-family: 'cwTeXKai', serif;  */
+@import url(http://fonts.googleapis.com/earlyaccess/cwtexkai.css);
+
+/*�A�w  font-family: 'cwTeXYen', serif;*/
+@import url(http://fonts.googleapis.com/earlyaccess/cwtexyen.css);
+
+
+
+span.language_flag{ display:none!important;}
+span.language_native, language_translated{ display:block!important; margin-left:20px;}
+.avia_wpml_language_switch a{color:#333!important; font-size:12px; font-weight:normal; line-height:150%!important;}
+.avia_current_lang a{ color:#719430 !important;}
+#menu-item-632 a{color:#333;}
+.grid-entry .inner-entry {margin-right: 1px; box-shadow:none!important; position: relative;}
+.grid-image {display:block; width:100%; position: relative; overflow: hidden; }
+div.slide-meta time{ display:none !important;}
+/*
+Desktop Styles
+================================================== */
+/* Note: Add new css to the media query below that you want to only effect the desktop view of your site */
+
+@media only screen and (min-width: 768px) {
+  /* Add your Desktop Styles here */
+  
+  h1,h2,h3,h4{font-family: 'simHei', serif !important;}
+
+}
+
+
+
+/*
+Mobile Styles
+================================================== */
+/* Note: Add new css to the media query below that you want to only effect the Mobile and Tablet Portrait view */
+
+@media only screen and (max-width: 767px) {
+  /* Add your Mobile Styles here */
+  span.language_native, language_translated{ display:block!important; margin-left:0;}
+
+}
