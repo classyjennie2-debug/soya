@@ -1,13 +1,13 @@
 /**
- * Swipe View â Reels Viewer (SMASH-1851 ../../../../index.html SMASH-1978 ../../../../index.html SMASH-1979)
+ * Swipe View — Reels Viewer (SMASH-1851 / SMASH-1978 / SMASH-1979)
  *
  * Restyled 2026-09-08 to Aman's FINAL reference build (HEAD 0334f13), per the
  * decision log at local-notes/swipe-view-launch/aman-final-porting-decisions-2026-09-08.md.
- * Rule ids in comments below (1.1, IG-4, â¦) are that log's.
+ * Rule ids in comments below (1.1, IG-4, …) are that log's.
  *
- * ââ Viewport-unit convention (team feedback 2026-08-24, UNCHANGED) âââââââââ
+ * ── Viewport-unit convention (team feedback 2026-08-24, UNCHANGED) ─────────
  * EVERY viewport-height value in this file is declared TWICE, `vh` first and
- * `dvh` second. `100vh` is the LARGE viewport â it deliberately excludes mobile
+ * `dvh` second. `100vh` is the LARGE viewport — it deliberately excludes mobile
  * browsers' collapsible toolbars from its measurement, so on a phone the viewer
  * sized itself taller than the visible area and the bottom-right rail rendered
  * underneath the browser chrome (the reported clipping). `100dvh` tracks the
@@ -24,12 +24,12 @@
  * The JS side is coupled to this: goToIndex() translates the track by one
  * viewport height per slide and uses the SAME vh-then-dvh assignment pair (see
  * its comment). A unit mismatch between the two files desyncs the track from the
- * slides progressively â slide N lands N * (100vh - 100dvh) off.
+ * slides progressively — slide N lands N * (100vh - 100dvh) off.
  *
- * ââ Capability-query convention (rule 1.2) âââââââââââââââââââââââââââââââââ
+ * ── Capability-query convention (rule 1.2) ─────────────────────────────────
  * The desktop-vs-touch switch is INPUT CAPABILITY, never viewport width. The
  * reference expresses it as ten `max-width: 768px` branches; every one of them
- * is really "does this pointer hover" â chevrons and tooltips need a mouse, the
+ * is really "does this pointer hover" — chevrons and tooltips need a mouse, the
  * in-frame rail and the rail-mounted CTA are touch layouts. So:
  *
  *   BASE rules in this file are the TOUCH layout (full-bleed frame, no rail
@@ -42,7 +42,7 @@
  * without its `vh` partner. tests/js/swipe-css-conventions.test.js fails the
  * build on either.
  *
- * ââ @media placement is load-bearing, not tidiness ââââââââââââââââââââââââ
+ * ── @media placement is load-bearing, not tidiness ────────────────────────
  * Every @media block lives BELOW every top-level rule. The geometry suites read
  * the stylesheet as `stripCssComments(css).split('@media')[0]`, so a mid-file
  * @media block silently truncates their view of the file and every rule after it
@@ -50,27 +50,27 @@
  * bitten three times.) Narrow-viewport overrides fold into the existing blocks.
  */
 
-../../../../_/index.html ââ Body lock âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
+/* ── Body lock ───────────────────────────────────────────────────────────── */
 .sbi-qs-scroll-locked {
 	overflow: hidden !important;
 	height: 100vh;
 	height: 100dvh;
 }
 
-../../../../_/index.html ââ Overlay root ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ *
- * Rule 1.13 â the BACKDROP. Base (touch) is opaque with no blur: a blurred
+/* ── Overlay root ────────────────────────────────────────────────────────── *
+ * Rule 1.13 — the BACKDROP. Base (touch) is opaque with no blur: a blurred
  * backdrop on a full-bleed viewer paints nothing but itself, and the filter
  * costs a compositor pass on the least capable hardware. The desktop block
  * below swaps in the reference's translucent-plus-blur treatment, where the host
  * page staying faintly visible is Aman's stated intent.
  *
- * Rule 1.15 â TYPE SCALE without the webfont. The reference loads Inter
+ * Rule 1.15 — TYPE SCALE without the webfont. The reference loads Inter
  * Variable from rsms.me; a third-party font request from a WP plugin is a new
  * external dependency (and self-hosting is a new bundled asset), so neither
  * ships. `Inter, InterVariable` lead the stack so the design's own face is used
  * wherever the host site already serves it, and the system stack carries the
  * rest. `liga`/`calt` on, matching the reference. Deliberately does NOT inherit
- * the host theme's font â the viewer is a self-contained surface.
+ * the host theme's font — the viewer is a self-contained surface.
  */
 .sbi-qs-overlay {
 	position: fixed;
@@ -86,7 +86,7 @@
 	-webkit-font-smoothing: antialiased;
 	-webkit-tap-highlight-color: transparent;
 	user-select: none;
-	../../../../_/index.html Viewer root fades in over 180ms (rule 1.13). Fade-IN only: close() tears
+	/* Viewer root fades in over 180ms (rule 1.13). Fade-IN only: close() tears
 	 * the DOM down synchronously so focus restoration, the scroll-lock release
 	 * and the analytics flush all stay on one tick. A fade-OUT would have to
 	 * defer teardown behind a timer, which is a new failure mode (an interrupted
@@ -94,7 +94,7 @@
 	opacity: 0;
 	transition: opacity 180ms ease;
 
-	../../../../_/index.html ââ Geometry tokens ââââââââââââââââââââââââââââââââââââââââââââââââââââ
+	/* ── Geometry tokens ────────────────────────────────────────────────────
 	 * Base values are the TOUCH layout: full-bleed frame, square corners, no
 	 * rail column reserved beside the stage. The desktop block at the end of
 	 * this file overrides all four.
@@ -109,24 +109,24 @@
 	--sbi-qs-rail-w: 0px;
 	--sbi-qs-stage-gap: 0px;
 	--sbi-qs-frame-shift: 0px;
-	../../../../_/index.html ââ Stage-relative anchoring (unchanged mechanism, new formula) âââââââââ
+	/* ── Stage-relative anchoring (unchanged mechanism, new formula) ─────────
 	 * Half the PAINTED frame's width. This is what lets overlay-level chrome
 	 * anchor to the FRAME's edges rather than the WINDOW's:
 	 *
 	 *     right: calc(50% - var(--sbi-qs-frame-shift) - var(--sbi-qs-stage-half))
 	 *
-	 * is the frame's left inset â and, because the frame+gap+rail trio is
+	 * is the frame's left inset — and, because the frame+gap+rail trio is
 	 * centred, it is also the rail column's RIGHT inset. That symmetry is why
 	 * the rail column and the chevrons can anchor off the same one expression.
 	 *
 	 * On touch the frame is full-bleed, so half of it is exactly 50vw and the
 	 * min()/ratio clamp has nothing to clamp. The desktop block restores the
-	 * continuous `min()` form â rule 1.2's clamp-not-breakpoint requirement, and
+	 * continuous `min()` form — rule 1.2's clamp-not-breakpoint requirement, and
 	 * the reason a real iPhone SE (320x568, a quarter pixel above 9/16) can't
 	 * fall off a threshold. The 9/16 ratio there MUST stay the same ratio
 	 * .sbi-qs-media sizes with; a test asserts every occurrence agrees. */
 	--sbi-qs-stage-half: 50vw;
-	../../../../_/index.html Expanded-caption cap (rule IG-5). See .sbi-qs-caption-text. */
+	/* Expanded-caption cap (rule IG-5). See .sbi-qs-caption-text. */
 	--sbi-qs-caption-cap: calc(18.2px * 12);
 }
 .sbi-qs-overlay.sbi-qs-active {
@@ -139,7 +139,7 @@
 	outline: 0;
 }
 
-../../../../_/index.html ââ Close â window-anchored, TOP-LEFT (rule 1.4) ââââââââââââââââââââââââââ *
+/* ── Close — window-anchored, TOP-LEFT (rule 1.4) ────────────────────────── *
  * MOVED from top-right (2026-09-08). Two things changed and both are the
  * design's: the corner, and the rest-state paint.
  *
@@ -147,15 +147,15 @@
  * one: close dismisses the VIEWER, a window-level object, so it belongs to the
  * window; mute and play/pause act on the VIDEO, so they belong to the frame.
  * Anchoring a control by what it acts on keeps deciding correctly as chrome is
- * added. What the reference changes is which corner â the frame's top-LEFT is
+ * added. What the reference changes is which corner — the frame's top-LEFT is
  * now deliberately empty (rule 1.5: no wordmark, no counter), so the window's
  * top-left is free and the frame's top-right belongs to mute + CTA.
  *
  * The 2026-08-18 bare-glyph decision is REVERSED here, deliberately rather than
- * by drift: rule 1.4 gives every circular control in this design one paint â
- * `rgba(255,255,255,.16)` at rest, `.28` on hover â and close, the chevrons and
+ * by drift: rule 1.4 gives every circular control in this design one paint —
+ * `rgba(255,255,255,.16)` at rest, `.28` on hover — and close, the chevrons and
  * the TikTok rail circles all share it. The reference's own mobile IG override
- * to `.14` is a specificity accident (spec Â§4.4 item 1, confirmed against his
+ * to `.14` is a specificity accident (spec §4.4 item 1, confirmed against his
  * "all circular buttons share one style" commit), so `.16` is used uniformly on
  * both viewports.
  *
@@ -166,12 +166,12 @@
  * gap is one line in the change log rather than a silent 4px.
  */
 .sbi-qs-close {
-	../../../../_/index.html ââ The UA's form-control defaults, refused explicitly ââââââââââââââââââ
+	/* ── The UA's form-control defaults, refused explicitly ──────────────────
 	 * A <button> is not a normal element: the UA sets its own `font` shorthand
 	 * (`400 13.3333px Arial` in Chrome) and its own `padding: 1px 6px`, and
 	 * NEITHER inherits from the viewer. Measured on the live demo: every button
 	 * in this viewer reported `font-family: Arial` while the overlay itself
-	 * reported the design's `Inter, InterVariable, â¦` stack â so rule 1.6's
+	 * reported the design's `Inter, InterVariable, …` stack — so rule 1.6's
 	 * "Tap to unmute" label and the rail's counts were rendering in Arial, at
 	 * the design's sizes but not its face.
 	 *
@@ -185,7 +185,7 @@
 	 * Deliberately repeated per rule rather than hoisted into a
 	 * `.sbi-qs-overlay button` reset: that selector has HIGHER specificity
 	 * (0,1,1) than the single-class rules here (0,1,0), so it would override the
-	 * paddings those rules set on purpose â the mute chip's `0 7px`, the pill's
+	 * paddings those rules set on purpose — the mute chip's `0 7px`, the pill's
 	 * `0 13px 0 11px`. Flat specificity is what keeps this predictable. */
 	font: inherit;
 	-webkit-appearance: none;
@@ -204,7 +204,7 @@
 	background: rgba(255, 255, 255, 0.16);
 	color: #fff;
 	cursor: pointer;
-	../../../../_/index.html Rex review (SMASH-1851): explicit, not relied-on-by-omission â every
+	/* Rex review (SMASH-1851): explicit, not relied-on-by-omission — every
 	 * genuine control states its own pointer-events: auto so an "opt out by
 	 * default" ancestor can't silently swallow it if a future change wraps
 	 * these in a container. */
@@ -222,7 +222,7 @@
 .sbi-qs-close:active {
 	transform: scale(0.94);
 }
-../../../../_/index.html Kept even though the reference has no focus ring anywhere (spec Â§4.2's last
+/* Kept even though the reference has no focus ring anywhere (spec §4.2's last
  * row names IG/TikTok anchors as the gap). Behaviour + a11y are ours where the
  * design is silent, and a keyboard user must be able to see where they are. */
 .sbi-qs-close:focus-visible {
@@ -232,17 +232,17 @@
 	width: 22px;
 	height: 22px;
 }
-../../../../_/index.html ââ The 44px hit target, WITHOUT changing the design's 40px disc âââââââââââââ
+/* ── The 44px hit target, WITHOUT changing the design's 40px disc ─────────────
  * Same technique as .sbi-qs-caption-more's, and the same reason: the visible
  * box is the design's and is not negotiable, while the REACHABLE box is ours
  * and this file's convention is 44px. A positioned pseudo-element takes no part
  * in layout but is hit-tested, and a hit on it resolves to its originating
- * element â so elementFromPoint over this ring returns the button.
+ * element — so elementFromPoint over this ring returns the button.
  *
  * 40 -> 44 is 2px on each side. Worth doing rather than waving through: 40px
  * clears WCAG 2.5.8 (24px, AA) but misses 2.5.5's 44px AAA target, and this
  * viewer's other controls meet it. Invisible either way, so there is no design
- * question to escalate â only a gap to close. */
+ * question to escalate — only a gap to close. */
 .sbi-qs-close::before {
 	content: '';
 	position: absolute;
@@ -250,17 +250,17 @@
 	border-radius: 50%;
 }
 
-../../../../_/index.html ââ Viewport (clips the transforming track) âââââââââââââââââââââââââââââââ *
+/* ── Viewport (clips the transforming track) ─────────────────────────────── *
  * Both z-index: 2 AND pointer-events: none are load-bearing here, not
- * decorative â see the note on .sbi-qs-gesture below for why the z-index fix
+ * decorative — see the note on .sbi-qs-gesture below for why the z-index fix
  * has to live here and not on a slide descendant.
  *
  * pointer-events: none is inherited by everything painted inside (track, post,
  * frame, media, per-slide chrome) UNLESS a rule targets that element
- * specifically. The genuine per-slide controls do exactly that â the author
- * link, the Follow pill, the more/less button, every rail item â and NOT via a
+ * specifically. The genuine per-slide controls do exactly that — the author
+ * link, the Follow pill, the more/less button, every rail item — and NOT via a
  * blanket `> *` rule, which is the defect Rex caught in review (see
- * .sbi-qs-bottom). Without the `none` here, .sbi-qs-viewport ../../../../index.html .sbi-qs-track
+ * .sbi-qs-bottom). Without the `none` here, .sbi-qs-viewport / .sbi-qs-track
  * themselves (bare containers with no click handler) become the hit-test result
  * for a tap anywhere on the video area, and tap-to-toggle-play silently stops
  * firing.
@@ -278,20 +278,20 @@
 	width: 100%;
 	will-change: transform;
 	transform: translate3d(0, 0, 0);
-	pointer-events: none; ../../../../_/index.html Inherited from .sbi-qs-viewport anyway; explicit for clarity. */
-	../../../../_/index.html Transition is applied inline by the JS so the first positioning can skip animation. */
+	pointer-events: none; /* Inherited from .sbi-qs-viewport anyway; explicit for clarity. */
+	/* Transition is applied inline by the JS so the first positioning can skip animation. */
 }
 
-../../../../_/index.html ââ Individual post â the SLIDE, one viewport tall ââââââââââââââââââââââââ *
+/* ── Individual post — the SLIDE, one viewport tall ──────────────────────── *
  * Full viewport height, and that is the track's arithmetic, not a visual
  * choice: goToIndex() translates by one viewport height per slide. The PAINTED
- * frame inside is shorter than this on desktop (rule 1.1's 8px margins) â the
+ * frame inside is shorter than this on desktop (rule 1.1's 8px margins) — the
  * slide is the scroll unit, the frame is the picture.
  */
 .sbi-qs-post {
 	position: relative;
 	width: 100%;
-	../../../../_/index.html vh-then-dvh pair â see the viewport-unit convention at the top of this
+	/* vh-then-dvh pair — see the viewport-unit convention at the top of this
 	 * file. This is the rule the rail-clipping report was actually about: the
 	 * slide, and therefore the chrome positioned against its bottom edge, used
 	 * to extend below the visible viewport on a phone. */
@@ -301,7 +301,7 @@
 	pointer-events: none;
 }
 
-../../../../_/index.html ââ The FRAME (rule 1.1) ââââââââââââââââââââââââââââââââââââââââââââââââââ *
+/* ── The FRAME (rule 1.1) ────────────────────────────────────────────────── *
  * Base = touch: full-bleed, square corners, no margins. `inset: 0` with no
  * width/height fills the slide.
  *
@@ -310,22 +310,22 @@
  * with the rail column. The centring mechanism is `margin: auto` against a
  * right inset that reserves the rail column plus the stage gap: the box then
  * centres inside `[0, 100vw - rail - gap]`, whose centre is exactly
- * `50vw - frame-shift`. No transform is involved, which matters â a transform
- * here would mint a stacking context, and this file's Â§6.3 history is about
+ * `50vw - frame-shift`. No transform is involved, which matters — a transform
+ * here would mint a stacking context, and this file's §6.3 history is about
  * exactly those.
  *
  * `isolation: isolate` is the reference's (and ours): it scopes the per-slide
  * chrome's paint order to the frame. It adds a stacking context INSIDE the
  * track, which is already inside one (the track's transform), so it cannot
- * affect the only comparison that decides pointer ownership â viewport z-index
+ * affect the only comparison that decides pointer ownership — viewport z-index
  * vs gesture z-index, one level up. See .sbi-qs-gesture.
  *
  * `overflow: hidden` is the CLIP for the corner radius and for the per-slide
  * chrome, which NOW LIVES INSIDE THIS BOX (it used to hug the stage from
  * outside). Nothing in here needs to escape: the author row and the caption are
  * inset by their own padding, and the expanded caption is capped and scrolls
- * internally (rule IG-5) rather than growing past the frame â which is the very
- * defect spec Â§4.1 item 9 measured in the reference (a 2.5k-char caption
+ * internally (rule IG-5) rather than growing past the frame — which is the very
+ * defect spec §4.1 item 9 measured in the reference (a 2.5k-char caption
  * escaping the frame top by 463px and being silently clipped).
  */
 .sbi-qs-media {
@@ -342,10 +342,10 @@
 	pointer-events: none;
 }
 
-../../../../_/index.html ââ Letterbox backdrop (rule 1.14) ââââââââââââââââââââââââââââââââââââââââ *
+/* ── Letterbox backdrop (rule 1.14) ──────────────────────────────────────── *
  * Media WIDER than 9:16 x 1.04 letterboxes with `contain` over a blurred,
  * darkened blow-up of its own poster. Media TALLER than that is CROPPED with
- * `cover` and gets no backdrop â the reference's behaviour, carried as decided
+ * `cover` and gets no backdrop — the reference's behaviour, carried as decided
  * (log rule 1.14, flagged to Aman as Q5).
  *
  * Instagram posters are absent on most cached rows, so the common IG case is
@@ -374,9 +374,9 @@
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
-	../../../../_/index.html The second half of the corner clip. `border-radius` alone is dropped on
-	 * real GPUs once a composited video layer settles â the layer ignores the
-	 * ancestor's clip â so the shape is ALSO stated as a `clip-path`, which
+	/* The second half of the corner clip. `border-radius` alone is dropped on
+	 * real GPUs once a composited video layer settles — the layer ignores the
+	 * ancestor's clip — so the shape is ALSO stated as a `clip-path`, which
 	 * composites. Both read the one variable, so there is still one value and
 	 * one gate. Neither is redundant with the other; they fail in different
 	 * directions, and at-rest corners stay an on-device verification step
@@ -386,14 +386,14 @@
 }
 .sbi-qs-video,
 .sbi-qs-poster {
-	../../../../_/index.html Rule 1.14: `cover` is the DEFAULT (the taller-than-9:16 case, cropped);
+	/* Rule 1.14: `cover` is the DEFAULT (the taller-than-9:16 case, cropped);
 	 * `[data-fit="contain"]` below switches the wider case to letterboxing.
 	 * This inverts the previous always-`contain` treatment, which letterboxed
 	 * every non-9:16 source inside a fixed frame.
 	 *
 	 * NO `background` here, and that is load-bearing rather than tidying. It
 	 * used to be `#000`, which was right when the frame always letterboxed
-	 * against black â but an `object-fit: contain` element still FILLS its box
+	 * against black — but an `object-fit: contain` element still FILLS its box
 	 * and paints its own background in the letterbox bands, so once rule 1.14
 	 * put a blurred poster backdrop behind the media, that background covered
 	 * it completely. Caught by the browser measurement pass on the live demo:
@@ -401,7 +401,7 @@
 	 * displayed, correctly filtered and correctly sized, and the bands still
 	 * rendered plain black.
 	 *
-	 * The frame's own `background: #000` is what shows through instead â which
+	 * The frame's own `background: #000` is what shows through instead — which
 	 * is exactly the behaviour rule 1.14 asks for in the (common, on Instagram)
 	 * no-poster case, since the backdrop is hidden then. One black, one owner. */
 	object-fit: cover;
@@ -415,10 +415,10 @@
 	background: #000;
 }
 
-../../../../_/index.html ââ Media host ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ *
- * The tier's own element (video ../../../../index.html iframe ../../../../index.html poster img) goes in here, and
+/* ── Media host ──────────────────────────────────────────────────────────── *
+ * The tier's own element (video / iframe / poster img) goes in here, and
  * instantiateTier() clears THIS node on every escalation. It exists so the
- * per-slide chrome â backdrop, scrim, bottom row, spinner, terminal tier â can
+ * per-slide chrome — backdrop, scrim, bottom row, spinner, terminal tier — can
  * live inside the painted frame and survive a tier change. The previous
  * structure had the frame and the media host as one element, which is exactly
  * why the chrome had to sit outside the frame and hug it, and why the meta row
@@ -430,7 +430,7 @@
 	pointer-events: none;
 }
 
-../../../../_/index.html ââ Buffering spinner (rule 1.19, spec Â§6.1's loading affordance) âââââââââ */
+/* ── Buffering spinner (rule 1.19, spec §6.1's loading affordance) ───────── */
 .sbi-qs-spinner {
 	position: absolute;
 	top: 50%;
@@ -452,10 +452,10 @@
 	opacity: 1;
 }
 
-../../../../_/index.html ââ Terminal tier (rule 1.19) âââââââââââââââââââââââââââââââââââââââââââââ *
+/* ── Terminal tier (rule 1.19) ───────────────────────────────────────────── *
  * The poster stays visible under a scrim with one centred line and a route out.
- * The permanent top-row CTA (desktop) ../../../../index.html rail "View" item (touch) is untouched
- * by the escalation â spec Â§6f forbids re-rendering or relocating it â so this
+ * The permanent top-row CTA (desktop) / rail "View" item (touch) is untouched
+ * by the escalation — spec §6f forbids re-rendering or relocating it — so this
  * pill is an ADDITION on the dead tier, not that CTA moved.
  */
 .sbi-qs-fail {
@@ -468,13 +468,13 @@
 	justify-content: center;
 	gap: 14px;
 	background: rgba(0, 0, 0, 0.4);
-	../../../../_/index.html Â§6.3: the layer is inert and the pill opts back in. */
+	/* §6.3: the layer is inert and the pill opts back in. */
 	pointer-events: none;
 }
 .sbi-qs-media[data-tier="terminal"] .sbi-qs-fail {
 	display: flex;
 }
-../../../../_/index.html Shown on BOTH viewports, unlike the top-row CTA it borrows its paint from: a
+/* Shown on BOTH viewports, unlike the top-row CTA it borrows its paint from: a
  * dead tier needs a visible route out even on touch, where the top pill is
  * hidden and the rail's "View" item is the CTA. */
 .sbi-qs-media[data-tier="terminal"] .sbi-qs-fail-link {
@@ -486,16 +486,16 @@
 	color: rgba(255, 255, 255, 0.7);
 }
 
-../../../../_/index.html ââ Gesture-capture layer (Â§7.1: hidden from AT, not focusable) âââââââââââ *
+/* ── Gesture-capture layer (§7.1: hidden from AT, not focusable) ─────────── *
  * SMASH-1851: this layer is a SIBLING of .sbi-qs-viewport (both are direct
- * children of .sbi-qs-overlay) â it is NOT nested inside the track, so a
+ * children of .sbi-qs-overlay) — it is NOT nested inside the track, so a
  * z-index set on something inside the track never gets compared against this
  * element's z-index at all.
  *
- * .sbi-qs-track carries a live `transform` (the swipe animation, Â§3.2) and
+ * .sbi-qs-track carries a live `transform` (the swipe animation, §3.2) and
  * therefore establishes its OWN stacking context (a non-none transform does
  * that per spec, independent of will-change). That traps every z-index inside
- * the track â a slide descendant's z-index only ever orders it against OTHER
+ * the track — a slide descendant's z-index only ever orders it against OTHER
  * elements inside that same trapped context, never against this gesture div.
  * The actual comparison that decides who wins a click is this element's z-index
  * vs .sbi-qs-viewport's, because those two are the ones that are actually
@@ -503,15 +503,15 @@
  * this element's 1) instead.
  *
  * With .sbi-qs-viewport on top, this div would swallow EVERY click inside the
- * track were it not for the pointer-events: none on .sbi-qs-post ../../../../index.html
- * .sbi-qs-media ../../../../index.html the media elements: those make the video area transparent to
+ * track were it not for the pointer-events: none on .sbi-qs-post /
+ * .sbi-qs-media / the media elements: those make the video area transparent to
  * the pointer so a tap still falls through here (tap-to-toggle keeps working
  * everywhere except the bits of chrome that explicitly opt back in).
  *
  * Carries NO tabindex, deliberately. It used to have tabindex="-1" to keep it
  * "out of the tab order", which was backwards: a <div> is not focusable to
  * begin with, so the attribute did not remove sequential focusability (there
- * was none) â it ADDED click and programmatic focusability, which is the one
+ * was none) — it ADDED click and programmatic focusability, which is the one
  * thing an aria-hidden element must not have. Chrome then refused the
  * aria-hidden outright on any click landing here.
  */
@@ -522,19 +522,19 @@
 	cursor: pointer;
 }
 
-../../../../_/index.html ââ Session-level frame chrome (the second consumer of the frame geometry) â *
+/* ── Session-level frame chrome (the second consumer of the frame geometry) ─ *
  * An overlay-level box that reproduces the PAINTED FRAME's exact geometry, and
  * holds the chrome that is session-scoped rather than per-post: the top row
  * (mute + CTA), the progress bar, and the pause glyph.
  *
  * Why it exists, since the reference has no equivalent: in his build the top row
  * and the progress bar are per-slide children of each frame, which is free
- * because there is exactly one of each state to hold â his mute is a global
+ * because there is exactly one of each state to hold — his mute is a global
  * `state.muted` read by CSS. Ours cannot be per-slide: mute is one session-level
  * <button> (one accessible name, one focus stop, one disabled state driven by
  * the ACTIVE tier's capability), and N mute buttons would mean N focus stops in
  * the trap and N labels to keep in sync. The CTA pill is per-post data, but only
- * ever one post is active, so its href is refreshed on slide change â the same
+ * ever one post is active, so its href is refreshed on slide change — the same
  * thing updateChrome() already does for every other session control.
  *
  * Consequence to know: this chrome does NOT travel with a drag, while the rail
@@ -548,7 +548,7 @@
  * the clip its square ends would poke out past the corner curve. This is the
  * one job that could not be done by positioning alone.
  *
- * The geometry formula is stated in TWO places â here and .sbi-qs-media â and
+ * The geometry formula is stated in TWO places — here and .sbi-qs-media — and
  * that duplication is the cost of the split above.
  * tests/js/swipe-stage-geometry.test.js re-derives both from the file and fails
  * if they disagree, so the pair cannot drift silently.
@@ -563,13 +563,13 @@
 	z-index: 3;
 	border-radius: var(--sbi-qs-stage-radius, 0px);
 	overflow: hidden;
-	../../../../_/index.html Â§6.3: the container is inert; each genuine control opts back in. */
+	/* §6.3: the container is inert; each genuine control opts back in. */
 	pointer-events: none;
 }
 
-../../../../_/index.html ââ Top row inside the frame (rule 1.5) âââââââââââââââââââââââââââââââââââ *
- * `[blank left] â¦ [mute][View on Instagram]`, right-aligned. The frame's
- * top-LEFT is deliberately EMPTY â the reference removed the Reels wordmark and
+/* ── Top row inside the frame (rule 1.5) ─────────────────────────────────── *
+ * `[blank left] … [mute][View on Instagram]`, right-aligned. The frame's
+ * top-LEFT is deliberately EMPTY — the reference removed the Reels wordmark and
  * never added a counter there (rule 1.8), and the window close button now
  * occupies that corner of the WINDOW.
  *
@@ -589,22 +589,22 @@
 	align-items: center;
 	justify-content: flex-end;
 	gap: 8px;
-	../../../../_/index.html Rule IG-1 â the only text-shadow in the design's IG skin, and it is here
+	/* Rule IG-1 — the only text-shadow in the design's IG skin, and it is here
 	 * because the top row has NO scrim behind it (there is no top gradient).
 	 * The bottom row gets its contrast from .sbi-qs-scrim instead. */
 	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 	pointer-events: none;
 }
 
-../../../../_/index.html ââ Mute button (rule 1.6 ../../../../index.html spec Â§2.4) ââââââââââââââââââââââââââââââââââââ *
+/* ── Mute button (rule 1.6 / spec §2.4) ──────────────────────────────────── *
  * MOVED from the bottom-right gutter to the frame's top-right (reversing the
  * 2026-08-28 placement), and completely restyled: this is the design's shared
  * unmute affordance, the single most-explained element in Aman's walkthrough.
  *
  * The state paint is the point, and it is inverted from every other control in
  * this file: MUTED is LOUD (solid white chip, dark glyph) and UNMUTED is QUIET
- * (dark translucent, white glyph). His commit message is literal about it â
- * "Mute chip is solid white whenever muted, dark translucent once unmuted" â
+ * (dark translucent, white glyph). His commit message is literal about it —
+ * "Mute chip is solid white whenever muted, dark translucent once unmuted" —
  * and it is why the chip carries NO shadow: it is deliberately flatter than the
  * scrim-shadowed text around it.
  *
@@ -612,19 +612,19 @@
  * what makes 34 -> 136 a single expanding box instead of two elements. The
  * transitions are the measured ones and they are deliberately asymmetric
  * (700ms for the geometry, 450ms for the colour, 350ms+50ms for the label's
- * opacity) â the label fades in behind a width that is still opening.
+ * opacity) — the label fades in behind a width that is still opening.
  *
  * WHEN the label shows is OURS, not his (rule 1.7): he opens muted
- * unconditionally, we keep Â§4.1's unmuted attempt, so the label becomes the
+ * unconditionally, we keep §4.1's unmuted attempt, so the label becomes the
  * REFUSAL arm. The JS owns that gate; this file only paints the two states.
  */
 .sbi-qs-mute {
-	../../../../_/index.html ââ The UA's form-control defaults, refused explicitly ââââââââââââââââââ
+	/* ── The UA's form-control defaults, refused explicitly ──────────────────
 	 * A <button> is not a normal element: the UA sets its own `font` shorthand
 	 * (`400 13.3333px Arial` in Chrome) and its own `padding: 1px 6px`, and
 	 * NEITHER inherits from the viewer. Measured on the live demo: every button
 	 * in this viewer reported `font-family: Arial` while the overlay itself
-	 * reported the design's `Inter, InterVariable, â¦` stack â so rule 1.6's
+	 * reported the design's `Inter, InterVariable, …` stack — so rule 1.6's
 	 * "Tap to unmute" label and the rail's counts were rendering in Arial, at
 	 * the design's sizes but not its face.
 	 *
@@ -638,12 +638,12 @@
 	 * Deliberately repeated per rule rather than hoisted into a
 	 * `.sbi-qs-overlay button` reset: that selector has HIGHER specificity
 	 * (0,1,1) than the single-class rules here (0,1,0), so it would override the
-	 * paddings those rules set on purpose â the mute chip's `0 7px`, the pill's
+	 * paddings those rules set on purpose — the mute chip's `0 7px`, the pill's
 	 * `0 13px 0 11px`. Flat specificity is what keeps this predictable. */
 	font: inherit;
 	-webkit-appearance: none;
 	appearance: none;
-	position: relative;   ../../../../_/index.html the ::before hit-target ring below */
+	position: relative;   /* the ::before hit-target ring below */
 	box-sizing: border-box;
 	min-width: 34px;
 	height: 34px;
@@ -654,7 +654,7 @@
 	color: #111;
 	-webkit-backdrop-filter: blur(6px);
 	backdrop-filter: blur(6px);
-	../../../../_/index.html Deliberate â reference commit 33f0e75 removes it from the chip and the
+	/* Deliberate — reference commit 33f0e75 removes it from the chip and the
 	 * glyph both. Stated rather than omitted so a future "add a shadow like the
 	 * other controls" change has to argue with it. */
 	box-shadow: none;
@@ -665,20 +665,20 @@
 	align-items: center;
 	justify-content: center;
 	flex: 0 0 auto;
-	../../../../_/index.html NO `overflow: hidden` here (MG-06). The ::before below is the 44px hit
-	 * ring, absolutely positioned at `inset: -5px` â so it lies OUTSIDE this
+	/* NO `overflow: hidden` here (MG-06). The ::before below is the 44px hit
+	 * ring, absolutely positioned at `inset: -5px` — so it lies OUTSIDE this
 	 * 34px chip's padding box, and clipping the box clipped the ring with it.
 	 * The pseudo-element still computed as 44x44 with `pointer-events: auto`,
 	 * which is why this read as working: nothing outside the chip was actually
 	 * hit-testable, so an edge tap fell through to `.sbi-qs-gesture` and PAUSED
-	 * the Reel instead of toggling sound â a misroute of exactly the kind Â§6.3
+	 * the Reel instead of toggling sound — a misroute of exactly the kind §6.3
 	 * exists to exclude, on the one control whose visual size is deliberately
 	 * smaller than its target.
 	 *
 	 * Nothing here needs the clip: the sliding "Tap to unmute" label clips
 	 * itself (`.sbi-qs-mute-label { max-width: 0; overflow: hidden }`), and the
 	 * 20px glyph cannot overflow a 34px chip. `.sbi-qs-close` never had this
-	 * bug because it does not clip â same ring pattern, `inset: -2px`. */
+	 * bug because it does not clip — same ring pattern, `inset: -2px`. */
 	white-space: nowrap;
 	line-height: 1;
 	transition: padding 700ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -691,16 +691,16 @@
 	flex: 0 0 auto;
 	filter: none;
 }
-../../../../_/index.html ââ The 44px hit target for a 34px chip (see .sbi-qs-close::before) âââââââââ
+/* ── The 44px hit target for a 34px chip (see .sbi-qs-close::before) ─────────
  * 5px on each side takes the 34px resting chip to 44x44. The insets are
  * asymmetric in effect rather than in value: the chip GROWS to 136px wide while
  * hinting, so the horizontal 5px only ever matters at rest, where it is needed.
  *
  * The right-hand 5px reaches into the 8px gap between this and the CTA pill and
- * stops 3px short of it â and the pill's own expansion below is VERTICAL ONLY
+ * stops 3px short of it — and the pill's own expansion below is VERTICAL ONLY
  * for exactly that reason. Two controls whose grown hit boxes overlap would hand
  * the shared strip to whichever paints last, which is the kind of silent,
- * position-dependent misroute Â§6.3's history is made of. */
+ * position-dependent misroute §6.3's history is made of. */
 .sbi-qs-mute::before {
 	content: '';
 	position: absolute;
@@ -732,7 +732,7 @@
 	opacity: 1;
 	transform: none;
 }
-../../../../_/index.html Unmuted â the quiet state. Driven by an attribute rather than a class so the
+/* Unmuted — the quiet state. Driven by an attribute rather than a class so the
  * paint can never disagree with what updateMuteChrome() computed as the REAL
  * state (rule 1.7a: the button always reflects reality, including "muted for a
  * reason the visitor didn't choose"). */
@@ -751,7 +751,7 @@
 	outline: 0;
 	box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
 }
-../../../../_/index.html Rule 1.20 ../../../../index.html Â§6.2: a control the tier cannot support is DISABLED, never
+/* Rule 1.20 / §6.2: a control the tier cannot support is DISABLED, never
  * omitted. The reference omits the button when `hasAudio === false`, which
  * leaves `m` flipping a state with no control and no audible effect. */
 .sbi-qs-mute:disabled {
@@ -759,9 +759,9 @@
 	cursor: default;
 }
 
-../../../../_/index.html ââ CTA pill "View on Instagram" (rule IG-6) ââââââââââââââââââââââââââââââ *
+/* ── CTA pill "View on Instagram" (rule IG-6) ────────────────────────────── *
  * Desktop only, top-right beside mute. On touch it is `display: none` and the
- * CTA becomes a rail item instead â Aman states this migration explicitly for
+ * CTA becomes a rail item instead — Aman states this migration explicitly for
  * all three platforms ("the view button on mobile moves at the bottom, the mute
  * stays up top").
  *
@@ -770,7 +770,7 @@
  */
 .sbi-qs-view-on-ig,
 .sbi-qs-fail-link {
-	position: relative;   ../../../../_/index.html the ::before hit-target band below */
+	position: relative;   /* the ::before hit-target band below */
 	display: none;
 	box-sizing: border-box;
 	align-items: center;
@@ -799,7 +799,7 @@
 	height: 16px;
 	flex: 0 0 auto;
 }
-../../../../_/index.html VERTICAL ONLY â see .sbi-qs-mute::before for why. The pill is already 163px
+/* VERTICAL ONLY — see .sbi-qs-mute::before for why. The pill is already 163px
  * wide, so height is the only axis that misses 44px. */
 .sbi-qs-view-on-ig::before,
 .sbi-qs-fail-link::before {
@@ -825,14 +825,14 @@
 	box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7);
 }
 
-../../../../_/index.html ââ Progress bar (rule 1.12) ââââââââââââââââââââââââââââââââââââââââââââââ *
+/* ── Progress bar (rule 1.12) ────────────────────────────────────────────── *
  * MOVED from a full-bleed bar across the WINDOW's top edge to the bottom edge
  * INSIDE the frame, at the design's 2px (TikTok's is 3px, and its red fill goes
  * white on both). Sits inside .sbi-qs-framechrome so the frame's radius clips
  * the bar's square ends.
  *
  * scaleX rather than width is unchanged and is the whole reason the bar
- * interpolates smoothly between the 250ms samples Â§6.1 requires: a transform
+ * interpolates smoothly between the 250ms samples §6.1 requires: a transform
  * animates on the compositor, a width relayouts.
  */
 .sbi-qs-progress {
@@ -843,9 +843,9 @@
 	height: 2px;
 	background: rgba(255, 255, 255, 0.28);
 	overflow: hidden;
-	../../../../_/index.html A read-only readout with no click handler. Without this it would swallow
+	/* A read-only readout with no click handler. Without this it would swallow
 	 * taps landing in its band instead of letting them reach the gesture layer
-	 * (spec Â§6.3's "non-interactive chrome MUST opt out too"). */
+	 * (spec §6.3's "non-interactive chrome MUST opt out too"). */
 	pointer-events: none;
 }
 .sbi-qs-progress-fill {
@@ -857,19 +857,19 @@
 	transform-origin: left center;
 	transition: transform 250ms linear;
 }
-../../../../_/index.html Applied by setProgress() for ONE write, whenever the position moves backward
+/* Applied by setProgress() for ONE write, whenever the position moves backward
  * (a slide change, a loop wrap). Without it the fill ANIMATES back down over
- * 250ms, which reads as the bar rewinding â rule 1.12's "jump on nav" class.
+ * 250ms, which reads as the bar rewinding — rule 1.12's "jump on nav" class.
  * The class is added, the value written, then the class removed on the next
  * frame, so only that single write is unanimated. */
 .sbi-qs-progress-fill-jump {
 	transition: none;
 }
 
-../../../../_/index.html ââ Pause glyph (rule 1.10) âââââââââââââââââââââââââââââââââââââââââââââââ *
+/* ── Pause glyph (rule 1.10) ─────────────────────────────────────────────── *
  * REPLACES the 600ms tap-flash. This is a play triangle shown for AS LONG AS
- * the slide is paused, not a transient echo of a tap â so the viewer always
- * shows whether it is playing, which is also what Â§6.1's "play/pause reflects
+ * the slide is paused, not a transient echo of a tap — so the viewer always
+ * shows whether it is playing, which is also what §6.1's "play/pause reflects
  * actual state" asks for on the visual channel (the sr-only live region carries
  * it on the AT channel).
  *
@@ -877,9 +877,9 @@
  * reference does it. This is a shrink-wrapped, centre-anchored 84px box, so a
  * future pointer-events regression on this layer would expose an 84px disc
  * rather than the whole frame. Same reasoning the tap-flash it replaces was
- * built with, and this file's founding Â§6.3 defect is exactly that shape.
+ * built with, and this file's founding §6.3 defect is exactly that shape.
  *
- * The in-curve OVERSHOOTS (scale ~1.026 at 120ms) and the out-curve does not â
+ * The in-curve OVERSHOOTS (scale ~1.026 at 120ms) and the out-curve does not —
  * asymmetric on purpose per the walkthrough: "appearing is a statement,
  * disappearing gets out of the way."
  */
@@ -889,8 +889,8 @@
 	left: 50%;
 	margin: -42px 0 0 -42px;
 	z-index: 4;
-	../../../../_/index.html Decorative echo of state the layer BELOW owns. Without this it would
-	 * swallow the tap that toggles playback â an 84px dead disc dead centre of
+	/* Decorative echo of state the layer BELOW owns. Without this it would
+	 * swallow the tap that toggles playback — an 84px dead disc dead centre of
 	 * the frame, i.e. exactly where a visitor taps to resume. */
 	pointer-events: none;
 	display: none;
@@ -913,7 +913,7 @@
 .sbi-qs-overlay[data-paused="true"] .sbi-qs-flash svg {
 	animation: sbiQsFlashIn 200ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
 }
-../../../../_/index.html The dissolve. `.sbi-qs-flash-on` is left behind by the JS for one 100ms
+/* The dissolve. `.sbi-qs-flash-on` is left behind by the JS for one 100ms
  * window after unpausing, so the glyph can animate OUT rather than vanishing. */
 .sbi-qs-overlay[data-paused="false"] .sbi-qs-flash-on {
 	display: block;
@@ -922,7 +922,7 @@
 	animation: sbiQsFlashOut 100ms cubic-bezier(0.4, 0, 0.6, 1) both;
 }
 
-../../../../_/index.html ââ Desktop up/down chevrons (rule 1.11) ââââââââââââââââââââââââââââââââââ *
+/* ── Desktop up/down chevrons (rule 1.11) ────────────────────────────────── *
  * Row 2 of the rail column, vertically centred on the frame. The reference
  * builds the rail column as a `minmax(0,1fr) auto 1fr` grid (measured
  * 380/124/380 at an 884px frame) so the chevrons land on the frame's centre and
@@ -943,13 +943,13 @@
  * the rail column's RIGHT inset.
  *
  * VISIBILITY is input capability, never width (rule 1.2): touch has swipe for
- * this already, and width is wrong in both directions â a narrow desktop window
+ * this already, and width is wrong in both directions — a narrow desktop window
  * still has a mouse, a large tablet still does not.
  *
  * Both directions are built unconditionally and DISABLED at the ends of the
  * track, rather than added and removed: a control that vanishes at the last
  * slide moves its sibling, and a disabled button keeps the cluster's geometry
- * stable while staying honest about what it can do (Â§6.2).
+ * stable while staying honest about what it can do (§6.2).
  */
 .sbi-qs-nav {
 	position: absolute;
@@ -958,23 +958,23 @@
 	top: 50%;
 	transform: translateY(-50%);
 	z-index: 5;
-	../../../../_/index.html Hidden by default (base = touch); the capability query at the end of this
+	/* Hidden by default (base = touch); the capability query at the end of this
 	 * file switches it on. */
 	display: none;
 	flex-direction: column;
 	align-items: center;
 	gap: 12px;
-	../../../../_/index.html Â§6.3: the CONTAINER is inert and the two buttons opt back in below. */
+	/* §6.3: the CONTAINER is inert and the two buttons opt back in below. */
 	pointer-events: none;
 }
 .sbi-qs-nav-prev,
 .sbi-qs-nav-next {
-	../../../../_/index.html ââ The UA's form-control defaults, refused explicitly ââââââââââââââââââ
+	/* ── The UA's form-control defaults, refused explicitly ──────────────────
 	 * A <button> is not a normal element: the UA sets its own `font` shorthand
 	 * (`400 13.3333px Arial` in Chrome) and its own `padding: 1px 6px`, and
 	 * NEITHER inherits from the viewer. Measured on the live demo: every button
 	 * in this viewer reported `font-family: Arial` while the overlay itself
-	 * reported the design's `Inter, InterVariable, â¦` stack â so rule 1.6's
+	 * reported the design's `Inter, InterVariable, …` stack — so rule 1.6's
 	 * "Tap to unmute" label and the rail's counts were rendering in Arial, at
 	 * the design's sizes but not its face.
 	 *
@@ -988,7 +988,7 @@
 	 * Deliberately repeated per rule rather than hoisted into a
 	 * `.sbi-qs-overlay button` reset: that selector has HIGHER specificity
 	 * (0,1,1) than the single-class rules here (0,1,0), so it would override the
-	 * paddings those rules set on purpose â the mute chip's `0 7px`, the pill's
+	 * paddings those rules set on purpose — the mute chip's `0 7px`, the pill's
 	 * `0 13px 0 11px`. Flat specificity is what keeps this predictable. */
 	font: inherit;
 	-webkit-appearance: none;
@@ -1000,7 +1000,7 @@
 	height: 44px;
 	border-radius: 50%;
 	border: 0;
-	../../../../_/index.html Rule 1.4's one circular-control paint, shared with close. */
+	/* Rule 1.4's one circular-control paint, shared with close. */
 	background: rgba(255, 255, 255, 0.16);
 	color: #fff;
 	cursor: pointer;
@@ -1038,7 +1038,7 @@
 	transform: none;
 }
 
-../../../../_/index.html ââ Bottom scrim (rule IG-1) ââââââââââââââââââââââââââââââââââââââââââââââ *
+/* ── Bottom scrim (rule IG-1) ────────────────────────────────────────────── *
  * 42% of the frame's height, inside the frame, under the bottom row. There is
  * deliberately NO top scrim: the top row carries its own text-shadow instead
  * (see .sbi-qs-top), because a second gradient up there would fight the
@@ -1055,15 +1055,15 @@
 	pointer-events: none;
 }
 
-../../../../_/index.html ââ Rail column (rule 1.3) ââââââââââââââââââââââââââââââââââââââââââââââââ *
+/* ── Rail column (rule 1.3) ──────────────────────────────────────────────── *
  * Base = touch: an in-frame absolute overlay at the frame's bottom-right,
  * shrink-wrapped to its content (`right: 10px` is the design's IG inset).
  * Desktop (capability block) = a 44px-wide column OUTSIDE the frame, 16px to
  * its right, bottom-aligned with the frame.
  *
- * ââ SESSION-LEVEL: one column, an overlay child (SMASH-1851) âââââââââââââââ
- * It used to be a child of `.sbi-qs-post` â one column per slide, inside the
- * track â which is how it got its travel for free: the track's transform
+ * ── SESSION-LEVEL: one column, an overlay child (SMASH-1851) ───────────────
+ * It used to be a child of `.sbi-qs-post` — one column per slide, inside the
+ * track — which is how it got its travel for free: the track's transform
  * carried it. Measured on 6.13.0.6, that made the active rail sweep the FULL
  * SLIDE HEIGHT on every navigation (900px at 1440x900, 844px at 390x844) while
  * the top row and the chevrons held perfectly still. Asmita, 2026-09-10: "keep
@@ -1072,7 +1072,7 @@
  *
  * This does NOT reverse the rule ratified 2026-08-27 ("the rail travels with
  * the reel"). That rule is about the DRAG, where a pinned rail leaves reel N's
- * stats over reel N+1's incoming video for the whole gesture â and the drag
+ * stats over reel N+1's incoming video for the whole gesture — and the drag
  * follow survives, now as an explicit transform (see `transition-property`
  * below and setRailTravel() in the JS) rather than as an inherited one. What
  * goes is travel on the COMMIT, which is exactly what TikTok does: its one rail
@@ -1083,14 +1083,14 @@
  * rather than hopeful: `.sbi-qs-post` is `height: 100vh/100dvh` and
  * `.sbi-qs-overlay` is `position: fixed; inset: 0`, so the old and the new
  * containing blocks are the same box and these insets resolve identically
- * against either. Measured at both viewports before and after â zero delta.
+ * against either. Measured at both viewports before and after — zero delta.
  *
  * The one thing the move inherits rather than fixes: on a phone the overlay's
  * `inset: 0` and the post's `100dvh` can disagree by the browser chrome's
  * height on engines where a fixed box resolves against the LARGE viewport. That
  * is the same reference `.sbi-qs-framechrome` (also session-level, also
  * `bottom: 0` against the overlay) has always used, so this introduces no new
- * risk class â but it does mean the rail's bottom clearance is one of the
+ * risk class — but it does mean the rail's bottom clearance is one of the
  * things only a real device can settle. Flagged for the iPhone pass, not
  * papered over.
  *
@@ -1122,17 +1122,17 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: flex-end;
-	../../../../_/index.html Only the DURATION is written from JS (setRailTravel), so the easing and
+	/* Only the DURATION is written from JS (setRailTravel), so the easing and
 	 * the property list stay declarative and in one place. `transform` alone,
 	 * never `all`: the duration is toggled between 0ms and 320ms on every drag
 	 * frame, and `all` would drag every other animatable property into that. */
 	transition-property: transform;
 	transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
 	transition-duration: 0ms;
-	../../../../_/index.html Â§6.3: the column is inert; each rail item opts back in. */
+	/* §6.3: the column is inert; each rail item opts back in. */
 	pointer-events: none;
 }
-../../../../_/index.html An all-empty rail hides the COLUMN, not just its items â see updateRail().
+/* An all-empty rail hides the COLUMN, not just its items — see updateRail().
  * `display: flex` above is an AUTHOR declaration and therefore beats `hidden`'s
  * UA rule, so without this the attribute would hide nothing at all. The column
  * must genuinely leave layout: its 18px of bottom padding is dead space for the
@@ -1151,40 +1151,40 @@
 	pointer-events: none;
 }
 
-../../../../_/index.html ââ Rail items (rules IG-2, IG-3) âââââââââââââââââââââââââââââââââââââââââ *
- * BARE GLYPHS â no discs. Rule IG-2, and it is the one place the IG skin
+/* ── Rail items (rules IG-2, IG-3) ───────────────────────────────────────── *
+ * BARE GLYPHS — no discs. Rule IG-2, and it is the one place the IG skin
  * departs from "all circular buttons share one style": TikTok's rail glyphs sit
  * in translucent circles, Instagram's do not, because Instagram's own Reels
  * player renders them bare. A drop-shadow does the contrast work a disc would
  * otherwise do.
  *
  * SEMANTICS differ per item and are NOT interchangeable (rule IG-3):
- *   like    â a READOUT, not a control. `<div role="img">` with an exact-figure
+ *   like    — a READOUT, not a control. `<div role="img">` with an exact-figure
  *             label, `cursor: default`, and the hover transform suppressed.
  *             There is no logged-in visitor inside an embedded feed, so a heart
  *             styled like Instagram's tappable heart would promise something the
  *             UI cannot deliver.
- *   comment â a LINK to the post, where commenting genuinely works.
- *   share   â a real <button>: Web Share, then clipboard + toast, then a toast
+ *   comment — a LINK to the post, where commenting genuinely works.
+ *   share   — a real <button>: Web Share, then clipboard + toast, then a toast
  *             carrying the URL. The only genuine in-page action in the rail.
- *   view    â touch only; the desktop CTA pill's counterpart.
+ *   view    — touch only; the desktop CTA pill's counterpart.
  *
- * Instagram exposes NO share count, so the share glyph carries none â and
+ * Instagram exposes NO share count, so the share glyph carries none — and
  * "absent" is not "zero" anywhere in this cluster (a non-business account
  * reports no metrics at all).
  *
  * Each item is a shrink-wrapped column, NEVER a full-width flex child. That is
  * the ratified "never a full-width chrome strip" rule: a stretched item becomes
  * an opaque dead strip across the thumb zone that eats tap-to-pause and swipe
- * both â Â§6.3's fourth recurrence.
+ * both — §6.3's fourth recurrence.
  */
 .sbi-qs-act {
-	../../../../_/index.html ââ The UA's form-control defaults, refused explicitly ââââââââââââââââââ
+	/* ── The UA's form-control defaults, refused explicitly ──────────────────
 	 * A <button> is not a normal element: the UA sets its own `font` shorthand
 	 * (`400 13.3333px Arial` in Chrome) and its own `padding: 1px 6px`, and
 	 * NEITHER inherits from the viewer. Measured on the live demo: every button
 	 * in this viewer reported `font-family: Arial` while the overlay itself
-	 * reported the design's `Inter, InterVariable, â¦` stack â so rule 1.6's
+	 * reported the design's `Inter, InterVariable, …` stack — so rule 1.6's
 	 * "Tap to unmute" label and the rail's counts were rendering in Arial, at
 	 * the design's sizes but not its face.
 	 *
@@ -1198,12 +1198,12 @@
 	 * Deliberately repeated per rule rather than hoisted into a
 	 * `.sbi-qs-overlay button` reset: that selector has HIGHER specificity
 	 * (0,1,1) than the single-class rules here (0,1,0), so it would override the
-	 * paddings those rules set on purpose â the mute chip's `0 7px`, the pill's
+	 * paddings those rules set on purpose — the mute chip's `0 7px`, the pill's
 	 * `0 13px 0 11px`. Flat specificity is what keeps this predictable. */
 	font: inherit;
 	-webkit-appearance: none;
 	appearance: none;
-	position: relative;   ../../../../_/index.html the ::before hit-target box below */
+	position: relative;   /* the ::before hit-target box below */
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -1216,7 +1216,7 @@
 	text-decoration: none;
 	cursor: pointer;
 	pointer-events: auto;
-	../../../../_/index.html Bare glyphs over arbitrary video need their own contrast guard. */
+	/* Bare glyphs over arbitrary video need their own contrast guard. */
 	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
 	transition: transform 120ms ease;
 }
@@ -1225,11 +1225,11 @@
 	height: 28px;
 	flex: 0 0 auto;
 }
-../../../../_/index.html ââ 44px hit targets for BARE glyphs (see .sbi-qs-close::before) ââââââââââââ
+/* ── 44px hit targets for BARE glyphs (see .sbi-qs-close::before) ────────────
  * A rail item is a shrink-wrapped flex column, so its WIDTH is whichever child
  * is wider: the glyph (26px desktop, 28px touch) or the count text. For a
  * one-digit count the text is ~7.8px, so the item is exactly as wide as the
- * glyph â and that is the whole defect this rule used to have. It stated the
+ * glyph — and that is the whole defect this rule used to have. It stated the
  * ring as an INSET PAIR (`left`/`right: -8px`), which makes the ring's width a
  * value DERIVED from the item's: 28 + 16 = 44 on touch, but 26 + 16 = **42** on
  * desktop, two short of the convention. A floor expressed as a relative inset
@@ -1238,22 +1238,22 @@
  * So the horizontal axis is stated ABSOLUTELY: a fixed 44px box centred on the
  * item (`left: 50%` + `margin-left: -22px`), which is the same 44px whatever the
  * glyph measures and whatever figure Instagram returns. It resolves flush to the
- * rail COLUMN â the space the design already reserves for these controls â so a
+ * rail COLUMN — the space the design already reserves for these controls — so a
  * grown item still cannot reach out over the video: on desktop the column is
  * 44px and the item is centred in it, so the ring lands exactly on the column's
  * two edges rather than 1px inside them.
  *
- * The VERTICAL axis keeps the Â±1px insets, because the item is 43px (desktop) ../../../../index.html
- * 45px (touch) tall and the derived 45/47px already clears 44 â shrinking it to
+ * The VERTICAL axis keeps the ±1px insets, because the item is 43px (desktop) /
+ * 45px (touch) tall and the derived 45/47px already clears 44 — shrinking it to
  * a flat 44 would REMOVE reachable area. `min-height` states the floor anyway,
  * so this axis cannot silently sink the way the other one did if the count row
  * ever stops being rendered. It does not fire at either current viewport; when a
  * min-height clamps a box that pins both `top` and `bottom`, the box is
  * over-constrained and grows downward from `top`, into the gap below.
  *
- * Adjacent items still cannot overlap: the growth is horizontal, and the Â±1px
- * of vertical growth against an 18px (desktop) ../../../../index.html 20px (touch) gap leaves ~15px
- * ../../../../index.html ~17px of genuinely dead space between two rings â which is what keeps a tap
+ * Adjacent items still cannot overlap: the growth is horizontal, and the ±1px
+ * of vertical growth against an 18px (desktop) / 20px (touch) gap leaves ~15px
+ * / ~17px of genuinely dead space between two rings — which is what keeps a tap
  * in the gap landing on the carve-out instead of on a control.
  *
  * `.sbi-qs-act-like` gets it too, even though it is a readout rather than a
@@ -1271,7 +1271,7 @@
 }
 .sbi-qs-act-count,
 .sbi-qs-act-label {
-	../../../../_/index.html `block` + min-height so an EMPTY count still reserves its row â an empty
+	/* `block` + min-height so an EMPTY count still reserves its row — an empty
 	 * inline element generates no line box, which would pull the share glyph
 	 * 17px up toward its neighbour. See buildRailItem() for why the row is
 	 * always rendered. */
@@ -1280,7 +1280,7 @@
 	font-size: 12px;
 	font-weight: 600;
 	line-height: 12px;
-	../../../../_/index.html Tabular figures so a count changing between slides doesn't shift the
+	/* Tabular figures so a count changing between slides doesn't shift the
 	 * glyph above it. */
 	font-variant-numeric: tabular-nums;
 }
@@ -1297,29 +1297,29 @@
 	outline-offset: 3px;
 	border-radius: 4px;
 }
-../../../../_/index.html ââ `hidden` must actually hide (SMASH-1851) âââââââââââââââââââââââââââââââ
+/* ── `hidden` must actually hide (SMASH-1851) ───────────────────────────────
  * The rail's items are built once and shown or hidden per slide, so `hidden` is
  * now load-bearing rather than decorative. `.sbi-qs-act` sets `display: flex`
  * above, and an AUTHOR declaration beats the UA's `[hidden] { display: none }`
- * â so the attribute on its own would hide NOTHING: a post with no like figure
+ * — so the attribute on its own would hide NOTHING: a post with no like figure
  * would render an empty heart, and a post with no permalink would render a
  * comment glyph linking nowhere.
  *
  * Two independent conditions decide an item's visibility and they must not be
- * folded into one mechanism: DATA (this post has no figure ../../../../index.html no permalink) is
+ * folded into one mechanism: DATA (this post has no figure / no permalink) is
  * `hidden`, written from JS; VIEWPORT (`.sbi-qs-act-view` is desktop-only) is
  * the capability query at the end of this file. Either one alone hides.
  *
  * `[hidden]` is (0,2,0) so it also wins over the capability block's
- * `.sbi-qs-act-view` (0,1,0) regardless of order â both resolve to `none`, so
+ * `.sbi-qs-act-view` (0,1,0) regardless of order — both resolve to `none`, so
  * the outcome is the same either way, but the specificity is why this rule does
  * not need to live below that block. */
 .sbi-qs-act[hidden] {
 	display: none;
 }
 
-../../../../_/index.html The readout. Hover/active feedback is suppressed rather than merely
- * unstyled â a transform on hover is itself an affordance claim. */
+/* The readout. Hover/active feedback is suppressed rather than merely
+ * unstyled — a transform on hover is itself an affordance claim. */
 .sbi-qs-act-like {
 	cursor: default;
 }
@@ -1328,7 +1328,7 @@
 	transform: none;
 }
 
-../../../../_/index.html ââ Bottom row (rules IG-4, IG-5) âââââââââââââââââââââââââââââââââââââââââ *
+/* ── Bottom row (rules IG-4, IG-5) ───────────────────────────────────────── *
  * In-frame, frame-anchored, replacing the old chrome band that hugged the stage
  * from OUTSIDE it. Author row, then a ONE-LINE caption.
  *
@@ -1339,7 +1339,7 @@
  *
  * Pins `bottom` ONLY, never `top` as well. An absolutely-positioned box with
  * both pinned resolves to the full containing block on Safari 15.4-16.3 when a
- * `fit-content` height is unsupported â a full-frame band over the gesture
+ * `fit-content` height is unsupported — a full-frame band over the gesture
  * layer eating every vertical swipe. Bottom-anchored chrome pins bottom.
  */
 .sbi-qs-bottom {
@@ -1357,29 +1357,29 @@
 	gap: 10px;
 	font-size: 14px;
 	line-height: 18.2px;
-	../../../../_/index.html The gesture layer owns this whole band by default; only the genuine
+	/* The gesture layer owns this whole band by default; only the genuine
 	 * controls inside opt back in.
 	 *
 	 * Rex review (SMASH-1851), blocking finding, and the reason there is no
 	 * `> *` rule here: a blanket opt-in used to live on the predecessor of this
 	 * element on the theory that its children have nothing clickable inside
 	 * them. That missed that pointer-events needs no click handler to do damage
-	 * â this is a COLUMN flex container with the default `align-items: stretch`,
+	 * — this is a COLUMN flex container with the default `align-items: stretch`,
 	 * so a blanket rule turns the author row and the caption into opaque,
 	 * FULL-WIDTH bands sitting in the mobile thumb zone on every slide,
 	 * silently swallowing tap-to-toggle (bound to the gesture layer, never
-	 * reached) and touch-swipe navigation both. Spec Â§6.3 names this exact case.
+	 * reached) and touch-swipe navigation both. Spec §6.3 names this exact case.
 	 * The fix is per-control opt-in, and the author row and Follow pill below
 	 * additionally carry `align-self: flex-start` so they shrink-wrap. */
 	pointer-events: none;
 }
 
-../../../../_/index.html ââ Author row (rule IG-4) ââââââââââââââââââââââââââââââââââââââââââââââââ */
+/* ── Author row (rule IG-4) ──────────────────────────────────────────────── */
 .sbi-qs-authorrow {
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	../../../../_/index.html Shrink-wrapped, not stretched â see .sbi-qs-bottom. */
+	/* Shrink-wrapped, not stretched — see .sbi-qs-bottom. */
 	align-self: flex-start;
 	min-width: 0;
 	max-width: 100%;
@@ -1412,7 +1412,7 @@
 	flex: 0 0 auto;
 	background: #262626;
 }
-../../../../_/index.html Fallback when the post carries no usable avatar URL (rule IG-4): the
+/* Fallback when the post carries no usable avatar URL (rule IG-4): the
  * reference's initial-letter gradient disc. The hue is derived from the handle
  * so the same account always gets the same disc, rather than a colour that
  * changes between slides. */
@@ -1446,11 +1446,11 @@
 	height: 14px;
 	flex: 0 0 auto;
 }
-../../../../_/index.html Outline pill, NOT Instagram's filled blue â the design's own treatment, and
+/* Outline pill, NOT Instagram's filled blue — the design's own treatment, and
  * the same shape TikTok fills solid red. Aman's stated rationale is CTA
  * density: "our users might appreciate having CTA almost everywhere". */
 .sbi-qs-follow {
-	position: relative;   ../../../../_/index.html the ::before hit-target band below */
+	position: relative;   /* the ::before hit-target band below */
 	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
@@ -1471,8 +1471,8 @@
 	pointer-events: auto;
 	transition: background 150ms ease;
 }
-../../../../_/index.html 28px tall by design (rule IG-4); the band below takes the reachable box to
- * 44px without moving the outline. Vertical only â the pill sits in a row with
+/* 28px tall by design (rule IG-4); the band below takes the reachable box to
+ * 44px without moving the outline. Vertical only — the pill sits in a row with
  * the author link 2px to its left, so a horizontal expansion would overlap it. */
 .sbi-qs-follow::before {
 	content: '';
@@ -1494,28 +1494,28 @@
 	box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7);
 }
 
-../../../../_/index.html ââ Caption (rules IG-4, IG-5) ââââââââââââââââââââââââââââââââââââââââââââ *
+/* ── Caption (rules IG-4, IG-5) ──────────────────────────────────────────── *
  * ONE line, clamped with `nowrap` + ellipsis, with a "more" control revealed
- * only on MEASURED overflow. Down from three lines â the design's call.
+ * only on MEASURED overflow. Down from three lines — the design's call.
  *
- * Â§6.1's expander contract, all four parts, and each one encodes a defect that
+ * §6.1's expander contract, all four parts, and each one encodes a defect that
  * has shipped:
  *   - the caption TEXT is never tappable; only the shrink-wrapped more/less
  *     button is interactive. The reference puts `role="button" tabindex="0"` on
- *     the caption BLOCK, so its centre hit-test lands on the text node â spec
- *     Â§4.1 item 7. We keep his visual treatment exactly and move the role onto
+ *     the caption BLOCK, so its centre hit-test lands on the text node — spec
+ *     §4.1 item 7. We keep his visual treatment exactly and move the role onto
  *     the button that already looks like the control.
  *   - revealed only on measured overflow (scrollWidth vs clientWidth).
  *   - expansion NEVER survives a slide change.
  *   - the expanded block is CAPPED and owns its own scroll surface; wheel and
  *     touch inside it must not navigate the track. Uncapped, a 2.5k-char
  *     caption measures 782px in his desktop build and escapes the frame top by
- *     463px, silently clipped â text lost with no indication.
+ *     463px, silently clipped — text lost with no indication.
  *
  * The CAP is a line count, not a viewport fraction, and that is a deliberate
- * deviation from rule IG-5's "â26% of frame height": 12 lines at the design's
+ * deviation from rule IG-5's "≈26% of frame height": 12 lines at the design's
  * own 18.2px line-height is 218.4px, which is 24.7% of the 884px desktop frame
- * and 25.9% of the 844px mobile frame â inside a percentage point of his figure
+ * and 25.9% of the 844px mobile frame — inside a percentage point of his figure
  * at BOTH reference viewports, while introducing no viewport unit at all. A
  * percentage would not work: this element's containing block is bottom-anchored
  * with an auto height, so a percentage max-height resolves to `none`. Giving it
@@ -1529,7 +1529,7 @@
 	gap: 6px;
 	font-size: 14px;
 	line-height: 18.2px;
-	../../../../_/index.html Deliberately NOT opted back into pointer events â the text must never be
+	/* Deliberately NOT opted back into pointer events — the text must never be
 	 * tappable. Only .sbi-qs-caption-more opts in. */
 	pointer-events: none;
 }
@@ -1540,12 +1540,12 @@
 	text-overflow: ellipsis;
 }
 .sbi-qs-caption-more {
-	../../../../_/index.html ââ The UA's form-control defaults, refused explicitly ââââââââââââââââââ
+	/* ── The UA's form-control defaults, refused explicitly ──────────────────
 	 * A <button> is not a normal element: the UA sets its own `font` shorthand
 	 * (`400 13.3333px Arial` in Chrome) and its own `padding: 1px 6px`, and
 	 * NEITHER inherits from the viewer. Measured on the live demo: every button
 	 * in this viewer reported `font-family: Arial` while the overlay itself
-	 * reported the design's `Inter, InterVariable, â¦` stack â so rule 1.6's
+	 * reported the design's `Inter, InterVariable, …` stack — so rule 1.6's
 	 * "Tap to unmute" label and the rail's counts were rendering in Arial, at
 	 * the design's sizes but not its face.
 	 *
@@ -1559,12 +1559,12 @@
 	 * Deliberately repeated per rule rather than hoisted into a
 	 * `.sbi-qs-overlay button` reset: that selector has HIGHER specificity
 	 * (0,1,1) than the single-class rules here (0,1,0), so it would override the
-	 * paddings those rules set on purpose â the mute chip's `0 7px`, the pill's
+	 * paddings those rules set on purpose — the mute chip's `0 7px`, the pill's
 	 * `0 13px 0 11px`. Flat specificity is what keeps this predictable. */
 	font: inherit;
 	-webkit-appearance: none;
 	appearance: none;
-	../../../../_/index.html Â§6.3 explicit opt-in: this button IS the control, and the only one. */
+	/* §6.3 explicit opt-in: this button IS the control, and the only one. */
 	pointer-events: auto;
 	position: relative;
 	flex: 0 0 auto;
@@ -1579,16 +1579,16 @@
 	line-height: 18.2px;
 	cursor: pointer;
 }
-../../../../_/index.html The 44px hit target, WITHOUT the layout cost. The design's visible control is
- * 33.9 x 18.2 â below this file's 44px control convention, a gap the survey has
+/* The 44px hit target, WITHOUT the layout cost. The design's visible control is
+ * 33.9 x 18.2 — below this file's 44px control convention, a gap the survey has
  * carried as an advisory since 2026-08-19. Padding would fix the target and
  * break the design: this row is measured at 18.2px tall and the bottom row at
  * 76.2px, so a 44px-tall button grows the whole block by 26px and pushes the
  * author row up off its mark.
  *
  * A positioned pseudo-element takes no part in layout but IS hit-tested, and a
- * hit on it resolves to its originating element â so elementFromPoint over this
- * region returns the button, which is exactly what Â§6.3's proof asks for. The
+ * hit on it resolves to its originating element — so elementFromPoint over this
+ * region returns the button, which is exactly what §6.3's proof asks for. The
  * visible box stays the design's; only the reachable box grows.
  *
  * Insets are asymmetric on purpose: 13px above and below the 18.2px text gives
@@ -1617,7 +1617,7 @@
 	align-items: flex-end;
 }
 .sbi-qs-caption-expanded .sbi-qs-caption-text {
-	../../../../_/index.html Caption text is set via textContent, never innerHTML (Â§12) â a caption's
+	/* Caption text is set via textContent, never innerHTML (§12) — a caption's
 	 * literal `<br>`/`<br/>` markers are translated to `\n` in JS instead (see
 	 * formatCaptionText()). `pre-line` turns those preserved newlines into real
 	 * breaks without ever parsing the text as markup. */
@@ -1626,8 +1626,8 @@
 	overflow-x: hidden;
 	text-overflow: clip;
 	max-height: var(--sbi-qs-caption-cap);
-	../../../../_/index.html Owns its scroll surface. The wheel/touch handlers additionally refuse to
-	 * navigate while the event originated inside here â CSS alone cannot stop
+	/* Owns its scroll surface. The wheel/touch handlers additionally refuse to
+	 * navigate while the event originated inside here — CSS alone cannot stop
 	 * the gesture layer, because the gesture layer is not an ancestor. */
 	pointer-events: auto;
 	padding-right: 10px;
@@ -1644,13 +1644,13 @@
 	background: rgba(255, 255, 255, 0.35);
 	border-radius: 2px;
 }
-../../../../_/index.html ââ Hashtags inside the caption (rule IG-5) â COLOUR ONLY, NOT LINKS ââââââ *
+/* ── Hashtags inside the caption (rule IG-5) — COLOUR ONLY, NOT LINKS ────── *
  * CONFLICT, resolved toward behaviour and escalated rather than resolved
- * silently (log Â§ 0). Rule IG-5 asks for two things that cannot both hold:
+ * silently (log § 0). Rule IG-5 asks for two things that cannot both hold:
  * "caption text never tappable; only the shrink-wrapped more/less button is
  * interactive" AND "hashtags #e0f1ff, hover underline". A hover underline on a
  * hashtag is an interactivity claim, and a hashtag link is tappable caption
- * text â which is precisely what spec Â§6.1's expander contract forbids, and
+ * text — which is precisely what spec §6.1's expander contract forbids, and
  * that contract encodes a defect that has shipped three times.
  *
  * Behaviour wins per the authority split, so hashtags take the design's COLOUR
@@ -1659,16 +1659,16 @@
  * Carried into the change log as a question for Aman.
  *
  * Built by tokenising the ALREADY-ESCAPED caption text and appending real text
- * nodes and spans â never by parsing markup (Â§12). */
+ * nodes and spans — never by parsing markup (§12). */
 .sbi-qs-tag {
 	color: #e0f1ff;
 }
 
-../../../../_/index.html ââ First-run swipe coach (rule 1.9) ââââââââââââââââââââââââââââââââââââââ *
+/* ── First-run swipe coach (rule 1.9) ────────────────────────────────────── *
  * The ONLY onboarding overlay that ships, and it replaces the four-row intro
- * card outright. Aman retracts his own earlier proposal in the walkthrough â "I
+ * card outright. Aman retracts his own earlier proposal in the walkthrough — "I
  * know I added four instructions, so I'm just kind of trying to minimize what
- * we tell themâ¦ a lot of it can just be noticed from how they use Instagram" â
+ * we tell them… a lot of it can just be noticed from how they use Instagram" —
  * and the final design keeps exactly two hints: this one, and the unmute label
  * on the mute button. No pause hint, no desktop swipe hint, no keyboard hint
  * card, no "reset hint" button (that one is a dev aid).
@@ -1713,7 +1713,7 @@
 	animation: sbiQsSwipe 1.4s ease-in-out infinite;
 }
 
-../../../../_/index.html ââ Keyframes âââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
+/* ── Keyframes ───────────────────────────────────────────────────────────── */
 @keyframes sbiQsSpin {
 	to { transform: rotate(360deg); }
 }
@@ -1731,13 +1731,13 @@
 	100% { transform: translateY(18px);  opacity: 0.35; }
 }
 
-../../../../_/index.html ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+/* ══════════════════════════════════════════════════════════════════════════
  * EVERY @media BLOCK LIVES BELOW THIS LINE. Nothing top-level may follow.
  * The geometry suites read `stripCssComments(css).split('@media')[0]`, so a
  * rule placed after the first @media is invisible to them and reads as missing.
- * ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
+ * ══════════════════════════════════════════════════════════════════════════ */
 
-../../../../_/index.html ââ Desktop layout (rule 1.2: input capability, NEVER width) ââââââââââââââ *
+/* ── Desktop layout (rule 1.2: input capability, NEVER width) ────────────── *
  * "Desktop" is a pointer that hovers and is fine, full stop. Everything in here
  * is either something that needs a mouse (chevrons, tooltips) or a layout that
  * only makes sense when there is room beside the frame (the rail column, the
@@ -1746,7 +1746,7 @@
  */
 @media (hover: hover) and (pointer: fine) {
 	.sbi-qs-overlay {
-		../../../../_/index.html Rule 1.13 â the host page stays faintly visible behind the blur,
+		/* Rule 1.13 — the host page stays faintly visible behind the blur,
 		 * which is Aman's stated intent. `color-mix` second so a browser
 		 * without it keeps the plain rgba above; both compute to the same
 		 * 82% black over the desktop backdrop. */
@@ -1758,30 +1758,30 @@
 		--sbi-qs-stage-radius: 8px;
 		--sbi-qs-rail-w: 44px;
 		--sbi-qs-stage-gap: 16px;
-		../../../../_/index.html Half of rail + gap. Rule 1.1 centres the frame and the rail column
+		/* Half of rail + gap. Rule 1.1 centres the frame and the rail column
 		 * TOGETHER, so the frame's centre sits this far left of the window's. */
 		--sbi-qs-frame-shift: 30px;
-		../../../../_/index.html Half the painted frame's width, as a CONTINUOUS clamp rather than a
+		/* Half the painted frame's width, as a CONTINUOUS clamp rather than a
 		 * breakpoint (rule 1.2). Derivation, so the three numbers are checkable:
 		 * the frame is `viewport height - 16px` tall (8px top and bottom
 		 * margins) at 9:16, and can never be wider than the space left after
-		 * the rail column and the stage gap â so
-		 *   half = min(50vw - 30px, (50vh - 8px) * 9 ../../../../index.html 16).
+		 * the rail column and the stage gap — so
+		 *   half = min(50vw - 30px, (50vh - 8px) * 9 / 16).
 		 * At 1440x900: min(690, 248.625) = 248.625, frame 497.25 x 884 at
-		 * x = 441.375. The 9 ../../../../index.html 16 here MUST stay the ratio .sbi-qs-media sizes
+		 * x = 441.375. The 9 / 16 here MUST stay the ratio .sbi-qs-media sizes
 		 * with; a test asserts every occurrence in this file agrees.
 		 * vh-then-dvh pair, as everywhere. */
-		--sbi-qs-stage-half: min(calc(50vw - 30px), calc((50vh - 8px) * 9 ../../../../index.html 16));
-		--sbi-qs-stage-half: min(calc(50vw - 30px), calc((50dvh - 8px) * 9 ../../../../index.html 16));
+		--sbi-qs-stage-half: min(calc(50vw - 30px), calc((50vh - 8px) * 9 / 16));
+		--sbi-qs-stage-half: min(calc(50vw - 30px), calc((50dvh - 8px) * 9 / 16));
 	}
 
-	../../../../_/index.html Rule 1.4 â (16, 16) on desktop, (12, 12) on touch. */
+	/* Rule 1.4 — (16, 16) on desktop, (12, 12) on touch. */
 	.sbi-qs-close {
 		top: 16px;
 		left: 16px;
 	}
 
-	../../../../_/index.html Rule 1.1 â the framed 9:16 stage. `right` reserves the rail column plus
+	/* Rule 1.1 — the framed 9:16 stage. `right` reserves the rail column plus
 	 * the stage gap, and `margin: auto` then centres the frame inside what is
 	 * left, which puts its centre at `50vw - frame-shift`. No transform. */
 	.sbi-qs-media,
@@ -1789,17 +1789,17 @@
 		right: calc(var(--sbi-qs-rail-w) + var(--sbi-qs-stage-gap));
 		height: calc(100vh - 16px);
 		height: calc(100dvh - 16px);
-		width: min(calc(100vw - var(--sbi-qs-rail-w) - var(--sbi-qs-stage-gap)), calc((100vh - 16px) * 9 ../../../../index.html 16));
-		width: min(calc(100vw - var(--sbi-qs-rail-w) - var(--sbi-qs-stage-gap)), calc((100dvh - 16px) * 9 ../../../../index.html 16));
+		width: min(calc(100vw - var(--sbi-qs-rail-w) - var(--sbi-qs-stage-gap)), calc((100vh - 16px) * 9 / 16));
+		width: min(calc(100vw - var(--sbi-qs-rail-w) - var(--sbi-qs-stage-gap)), calc((100dvh - 16px) * 9 / 16));
 	}
 
-	../../../../_/index.html Rule 1.5 â no need to clear the window close button here; it is far to
+	/* Rule 1.5 — no need to clear the window close button here; it is far to
 	 * the left of the frame on any desktop viewport. */
 	.sbi-qs-top {
 		padding: 14px 14px 0 16px;
 	}
 
-	../../../../_/index.html Rule IG-6 â the CTA is a top-row pill on desktop, a rail item on touch. */
+	/* Rule IG-6 — the CTA is a top-row pill on desktop, a rail item on touch. */
 	.sbi-qs-view-on-ig {
 		display: inline-flex;
 	}
@@ -1811,7 +1811,7 @@
 		display: flex;
 	}
 
-	../../../../_/index.html Rule 1.3 â the rail column moves OUTSIDE the frame, 16px to its right,
+	/* Rule 1.3 — the rail column moves OUTSIDE the frame, 16px to its right,
 	 * bottom-aligned with the frame. `right` is the frame's own left inset:
 	 * because the frame + gap + rail trio is centred, the trio's two outer
 	 * insets are equal, so the rail column's right inset IS
@@ -1827,22 +1827,22 @@
 		gap: 18px;
 		padding-bottom: 18px;
 	}
-	../../../../_/index.html 26px desktop, 28px touch (rule IG-2) â the touch value is the base. */
+	/* 26px desktop, 28px touch (rule IG-2) — the touch value is the base. */
 	.sbi-qs-act svg {
 		width: 26px;
 		height: 26px;
 	}
 
-	../../../../_/index.html Rule IG-4 â the rail is outside the frame here, so the bottom row needs
+	/* Rule IG-4 — the rail is outside the frame here, so the bottom row needs
 	 * no gutter reserved for it. */
 	.sbi-qs-bottom {
 		padding-right: 16px;
 	}
 
-	../../../../_/index.html ââ Tooltips (rule 1.9, spec Â§2.2) ââââââââââââââââââââââââââââââââââââââ
+	/* ── Tooltips (rule 1.9, spec §2.2) ──────────────────────────────────────
 	 * On close and the two chevrons ONLY. The reference already gates its
 	 * tooltips on this exact query, so the idiom is his; what this block adds
-	 * is that no other control gets one â no pause hint, no swipe hint.
+	 * is that no other control gets one — no pause hint, no swipe hint.
 	 *
 	 * All three sit at the design's `data-tip-pos="right"`: close is at the
 	 * window's top-left and the chevrons are right of the frame, so in both
@@ -1883,16 +1883,16 @@
 	}
 }
 
-../../../../_/index.html ââ Reduced motion (Â§3.2: motion REMOVED entirely, not shortened) âââââââââ *
+/* ── Reduced motion (§3.2: motion REMOVED entirely, not shortened) ───────── *
  * Last block in the file so it wins over the capability block above regardless
  * of specificity, and `!important` on the animations for the same reason.
  *
- * ââ .sbi-qs-progress-fill is DELIBERATELY ABSENT ââââââââââââââââââââââââââââ
+ * ── .sbi-qs-progress-fill is DELIBERATELY ABSENT ────────────────────────────
  * Its 250ms linear transition is not decoration: it interpolates between the
- * 250ms state samples Â§6.1 requires, and removing it makes the bar step in
+ * 250ms state samples §6.1 requires, and removing it makes the bar step in
  * visible jumps rather than sit still. A progress bar that advances IS the
- * content. The one motion here nobody asked for â the rewind on a slide change
- * â is already suppressed by .sbi-qs-progress-fill-jump for exactly that write.
+ * content. The one motion here nobody asked for — the rewind on a slide change
+ * — is already suppressed by .sbi-qs-progress-fill-jump for exactly that write.
  */
 @media (prefers-reduced-motion: reduce) {
 	.sbi-qs-track {
@@ -1911,10 +1911,10 @@
 	.sbi-qs-spinner {
 		transition: none;
 	}
-	../../../../_/index.html ââ The rail's drag-follow is NOT removed here, only its snap ââââââââââââ
-	 * Â§3.2 is about motion the visitor did not ask for. A drag is direct
+	/* ── The rail's drag-follow is NOT removed here, only its snap ────────────
+	 * §3.2 is about motion the visitor did not ask for. A drag is direct
 	 * manipulation they are performing themselves, so the rail keeps following
-	 * the finger 1:1 â it just gets there with no transition, which is what
+	 * the finger 1:1 — it just gets there with no transition, which is what
 	 * `transition: none` produces for a transform written every frame anyway.
 	 * The RELEASE snap is the animated case and it is the one that goes.
 	 *
@@ -1925,15 +1925,15 @@
 	.sbi-qs-railcol {
 		transition: none;
 	}
-	../../../../_/index.html The pause glyph's bloom and dissolve and the coach hand's swipe loop are
+	/* The pause glyph's bloom and dissolve and the coach hand's swipe loop are
 	 * both motion the visitor did not ask for. The glyph still APPEARS and
-	 * still reports the paused state â only the animation goes, which is the
-	 * Â§3.2 distinction between removing motion and removing information.
+	 * still reports the paused state — only the animation goes, which is the
+	 * §3.2 distinction between removing motion and removing information.
 	 *
 	 * .sbi-qs-spinner is DELIBERATELY NOT here. A stopped spinner is
 	 * indistinguishable from a hung one, so removing its rotation would replace
 	 * a small piece of essential state feedback with a misleading one. It is
-	 * 36px, centred, and rotational rather than translational â the shape of
+	 * 36px, centred, and rotational rather than translational — the shape of
 	 * animation reduced-motion guidance consistently exempts. */
 	.sbi-qs-flash svg,
 	.sbi-qs-coach-hand {

@@ -1,5 +1,5 @@
 /**
- * Smash Balloon design tokens â local plugin mirror.
+ * Smash Balloon design tokens — local plugin mirror.
  *
  * Single source of truth for design tokens used by Instagram Feed Pro.
  * Mirrored verbatim from `@smashballoons/tokens` v0.4.0 (npm). To bump
@@ -9,7 +9,7 @@
  * to be touched when values change.
  *
  * Future migration: when sb-common centralizes token distribution, the
- * `Package mirror` block can be replaced with an @import ../../../../../index.html wp_enqueue
+ * `Package mirror` block can be replaced with an @import / wp_enqueue
  * of the official package without breaking the alias contract below.
  *
  * Mirror version: @smashballoons/tokens@0.4.0
@@ -20,14 +20,14 @@
  */
 
 :root {
-	../../../../../_/index.html ===== Package mirror â @smashballoons/tokens@0.4.0 ===== */
+	/* ===== Package mirror — @smashballoons/tokens@0.4.0 ===== */
 
-	../../../../../_/index.html Color primitives referenced by the semantic layer below. */
+	/* Color primitives referenced by the semantic layer below. */
 	--sb-color-gray-600: #4a5565;
 	--sb-color-gray-700: #364153;
 	--sb-color-wp-light-blue-600: #007ca8;
 
-	../../../../../_/index.html Duration primitives â referenced directly by consumer transitions
+	/* Duration primitives — referenced directly by consumer transitions
 	   and overridden by the reduced-motion @media block below. */
 	--sb-duration-75:   75ms;
 	--sb-duration-100:  100ms;
@@ -38,17 +38,17 @@
 	--sb-duration-700:  700ms;
 	--sb-duration-1000: 1000ms;
 
-	../../../../../_/index.html Opacity */
+	/* Opacity */
 	--sb-opacity-disabled: 0.5;
 
-	../../../../../_/index.html Semantic foreground */
+	/* Semantic foreground */
 	--sb-fg-muted:  var(--sb-color-gray-700);
 	--sb-fg-subtle: var(--sb-color-gray-600);
 
-	../../../../../_/index.html Semantic focus */
+	/* Semantic focus */
 	--sb-focus-ring: var(--sb-color-wp-light-blue-600);
 
-	../../../../../_/index.html ===== Plugin-local aliases (stable consumer-site names) =====
+	/* ===== Plugin-local aliases (stable consumer-site names) =====
 	   Bump the package values above; consumers reference these aliases
 	   and do not need to be renamed. Drop an alias here when a follow-up
 	   PR migrates its usage sites to the package name directly. */
@@ -56,9 +56,9 @@
 	--sb-text-tertiary:  var(--sb-fg-subtle);
 }
 
-../../../../../_/index.html Reduced-motion override â zeroes every duration token so any consumer
+/* Reduced-motion override — zeroes every duration token so any consumer
    transition that uses `var(--sb-duration-*)` inherits the override
-   automatically. Transforms ../../../../../index.html @keyframes still need an explicit
+   automatically. Transforms / @keyframes still need an explicit
    `prefers-reduced-motion: no-preference` wrap at the consumer site. */
 @media (prefers-reduced-motion: reduce) {
 	:root {
