@@ -2053,7 +2053,7 @@ text-align: center;
 }
 
 .avia_loading_icon{
-background: #000 url("./images/layout/preload-dark-big.gif") no-repeat center center;
+background: #000 url("../../../../images/layout/preload-dark-big.gif") no-repeat center center;
 height:60px;
 width:60px;
 position: fixed;
@@ -3327,7 +3327,7 @@ span.mejs-offscreen { display: none!important; }
 .av-video-slide.slide-1 .mejs-mediaelement{opacity: 0;}
 .av-video-slide .mejs-mediaelement{height:100%;}
 #top .av-video-slide .mejs-overlay-button{display: none;}
-#top .av-video-slide .avia-slide-wrap{ background: #000 url("./images/layout/preload-dark-grey-big.gif") no-repeat center center; } 
+#top .av-video-slide .avia-slide-wrap{ background: #000 url("../../../../images/layout/preload-dark-grey-big.gif") no-repeat center center; } 
 #top .av-video-slide.av-video-service-youtube .avia-slide-wrap{ background: #000 }
 
 
